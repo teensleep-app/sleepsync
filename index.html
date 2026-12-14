@@ -1,154 +1,260 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SleepSync — Здоровый сон подростка за 7 дней</title>
-  <style>
-    :root {
-      --bg: #0b1020;
-      --card: #131b33;
-      --card-light: #1a2442;
-      --accent: #6c8cff;
-      --accent-soft: rgba(108, 140, 255, 0.16);
-      --green: #38d39f;
-      --yellow: #f6c344;
-      --red: #ff6b6b;
-      --text: #eef2ff;
-      --muted: #9aa6c8;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: radial-gradient(circle at top right, #182347 0%, var(--bg) 55%); color: var(--text); line-height: 1.5; min-height: 100vh; padding-bottom: 48px; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 24px 16px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; padding: 20px 24px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; }
-    .brand h1 { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    button { cursor: pointer; border: none; border-radius: 12px; padding: 10px 16px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
-    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-ghost { background: var(--card-light); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(255, 107, 107, 0.15); color: var(--red); }
-    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-bottom: 20px; }
-    .card h2 { font-size: 1.15rem; margin-bottom: 14px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    select, input[type="time"] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-light); color: var(--text); font-size: 0.95rem; }
-    .checkbox-group { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; }
-    .check-item { display: flex; align-items: center; gap: 10px; background: var(--card-light); padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; color: var(--text); cursor: pointer; margin: 0; }
-    .check-item input { width: 17px; height: 17px; accent-color: var(--accent); }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-    @media (max-width: 520px) { .stats-grid { grid-template-columns: 1fr; } }
-    .stat-box { background: var(--card-light); padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
-    .stat-box .label { font-size: 0.8rem; color: var(--muted); }
-    .stat-box .value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
-    .chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 180px; padding: 20px 10px 8px; background: var(--card-light); border-radius: 16px; margin-bottom: 16px; position: relative; }
-    .norm-line { position: absolute; left: 0; right: 0; bottom: calc((8 / 11) * 140px + 24px); border-top: 1px dashed rgba(56, 211, 159, 0.45); font-size: 0.72rem; color: var(--green); padding-left: 10px; pointer-events: none; }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 6px; }
-    .bar { width: 100%; max-width: 38px; border-radius: 8px 8px 4px 4px; transition: height 0.35s ease; min-height: 4px; }
-    .bar-val { font-size: 0.75rem; color: var(--muted); }
-    .bar-day { font-size: 0.8rem; font-weight: 600; }
-    .advice-list { display: flex; flex-direction: column; gap: 10px; }
-    .advice-item { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; }
-    .advice-item.warn { background: rgba(246, 195, 68, 0.12); border-left-color: var(--yellow); }
-    .advice-item.good { background: rgba(56, 211, 159, 0.12); border-left-color: var(--green); }
-    .cycles-result { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .cycle-pill { background: var(--card-light); border: 1px solid var(--accent); padding: 10px 14px; border-radius: 12px; text-align: center; flex: 1; min-width: 110px; }
-    .cycle-pill strong { display: block; font-size: 1.15rem; color: var(--accent); }
-    .cycle-pill span { font-size: 0.78rem; color: var(--muted); }
-    .history-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
-    .history-table th, .history-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    .history-table th { color: var(--muted); font-weight: 600; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; background: rgba(255, 255, 255, 0.08); margin-right: 4px; }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Здоровый сон подростка</title>
+<style>
+  :root { --bg:#0b1120; --card:#131c31; --alt:#19243d; --brd:#263554; --txt:#e2e8f0; --mut:#94a3b8; --acc:#6366f1; --good:#10b981; --warn:#f59e0b; --bad:#ef4444; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:20px 14px 50px; line-height:1.5; }
+  .wrap { max-width:1000px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--brd); margin-bottom:20px; }
+  h1 { font-size:1.45rem; color:#fff; }
+  .sub { color:var(--mut); font-size:0.88rem; }
+  button { cursor:pointer; border:none; border-radius:8px; padding:9px 14px; font-size:0.88rem; font-weight:600; transition:.2s; }
+  .btn-p { background:var(--acc); color:#fff; } .btn-p:hover { opacity:.9; }
+  .btn-s { background:var(--alt); color:var(--txt); border:1px solid var(--brd); }
+  .btn-d { background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.3); }
+  .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .tab { background:var(--card); color:var(--mut); border:1px solid var(--brd); padding:8px 16px; border-radius:99px; }
+  .tab.active { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media(max-width:800px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:18px; margin-bottom:18px; }
+  .card h2 { font-size:1.1rem; margin-bottom:12px; color:#fff; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--mut); margin-bottom:4px; }
+  select, input[type="time"] { width:100%; background:var(--alt); border:1px solid var(--brd); color:#fff; padding:8px 10px; border-radius:8px; font-size:0.95rem; }
+  .rates { display:flex; gap:6px; margin-bottom:12px; }
+  .rbtn { flex:1; background:var(--alt); color:var(--mut); border:1px solid var(--brd); padding:8px 2px; border-radius:8px; }
+  .rbtn.sel { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .chk { display:flex; align-items:center; gap:9px; background:var(--alt); padding:8px 11px; border-radius:8px; font-size:0.86rem; margin-bottom:8px; cursor:pointer; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+  .sbox { background:var(--alt); padding:10px; border-radius:10px; text-align:center; border:1px solid var(--brd); }
+  .sval { font-size:1.3rem; font-weight:700; color:#fff; }
+  .slbl { font-size:0.75rem; color:var(--mut); }
+  .chart { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; height:140px; padding:16px 8px 4px; background:var(--alt); border-radius:10px; border:1px solid var(--brd); }
+  .bcol { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .bar { width:100%; max-width:32px; border-radius:5px 5px 0 0; min-height:4px; }
+  .bval { font-size:0.7rem; margin-bottom:3px; }
+  .bday { font-size:0.74rem; color:var(--mut); margin-top:5px; }
+  .adv { background:var(--alt); border-left:4px solid var(--acc); padding:11px 13px; border-radius:8px; font-size:0.88rem; margin-bottom:9px; }
+  .adv.warn { border-left-color:var(--warn); } .adv.bad { border-left-color:var(--bad); } .adv.good { border-left-color:var(--good); }
+  .cgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:9px; margin-top:12px; }
+  .cbox { background:var(--alt); border:1px solid var(--brd); border-radius:10px; padding:11px; text-align:center; }
+  .ctime { font-size:1.2rem; font-weight:700; color:#a5b4fc; }
+  .cinfo { font-size:0.76rem; color:var(--mut); }
+  .tgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .tcard { background:var(--alt); border:1px solid var(--brd); padding:14px; border-radius:10px; }
+  .tcard h3 { font-size:0.95rem; color:#a5b4fc; margin-bottom:5px; }
+  .tcard p { font-size:0.84rem; color:var(--mut); }
+  .rem-bar { background:linear-gradient(90deg, rgba(99,102,241,.2), rgba(16,185,129,.12)); border:1px solid rgba(99,102,241,.45); border-radius:14px; padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+  .rem-status { font-size:0.98rem; font-weight:700; color:#fff; }
+  .rem-reason { font-size:0.84rem; color:#a5b4fc; margin-top:2px; }
+  .rem-hint { font-size:0.82rem; color:var(--mut); margin-top:2px; }
+  .b-circle { width:110px; height:110px; border-radius:50%; margin:14px auto; background:rgba(99,102,241,.2); border:3px solid var(--acc); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.95rem; transition:transform 1s ease; }
+  .report-box { background:var(--alt); border:1px solid var(--brd); padding:12px; border-radius:10px; font-size:0.86rem; white-space:pre-line; margin-top:10px; }
+  .hid { display:none; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>🌙 SleepSync <span style="font-size:0.85rem; color:var(--accent); background:var(--accent-soft); padding:3px 10px; border-radius:99px;">3–7 дней</span></h1>
-        <p>Интерактивный трекер восстановления режима сна для старшеклассников</p>
+<div class="wrap">
+  <header>
+    <div><h1>🌙 Здоровый сон подростка</h1><div class="sub">Интерактивный трекер восстановления сна за 3–7 дней</div></div>
+    <div style="display:flex;gap:8px;"><button class="btn-s" onclick="demo()">✨ Демо-данные</button><button class="btn-d" onclick="clr()">Сбросить</button></div>
+  </header>
+  <div class="rem-bar">
+    <div style="flex:1;min-width:260px;">
+      <div class="rem-status" id="remStatus">⏳ До рекомендованного отбоя: расчёт...</div>
+      <div class="rem-reason" id="remReason">Заполните дневник ниже — система сама рассчитает время отбоя на сегодня</div>
+      <div class="rem-hint" id="remHint">Нажмите кнопку справа, чтобы включить звуковое и экранное напоминание</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <input type="time" id="remTime" value="23:30" style="width:105px;" onchange="manualRem()">
+      <button class="btn-p" id="remBtn" onclick="toggleRem()">🔔 Включить напоминание</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="stab('t1',this)">📊 Трекер и статистика</button>
+    <button class="tab" onclick="stab('t2',this)">⏰ Фазы сна, антистресс и тест</button>
+    <button class="tab" onclick="stab('t3',this)">🧬 Научная база</button>
+  </div>
+  <div id="t1" class="grid">
+    <div class="card">
+      <h2>📝 Ежедневный трекер</h2>
+      <label>День программы (1–7)</label>
+      <select id="day" onchange="lday()" style="margin-bottom:12px;">
+        <option value="1">День 1 (Диагностика)</option><option value="2">День 2 (Диагностика)</option>
+        <option value="3">День 3 (Устранение помех)</option><option value="4">День 4 (Устранение помех)</option>
+        <option value="5">День 5 (Стабилизация)</option><option value="6">День 6 (Выходной)</option><option value="7">День 7 (Закрепление)</option>
+      </select>
+      <div class="row">
+        <div><label>Отход ко сну</label><input type="time" id="bed" value="00:15"></div>
+        <div><label>Пробуждение</label><input type="time" id="wake" value="07:00"></div>
       </div>
-      <div class="header-actions">
-        <button class="btn-ghost" onclick="loadDemoData()">✨ Загрузить демо (7 дней)</button>
-        <button class="btn-danger" onclick="clearAllData()">Сбросить</button>
+      <label>Утренняя бодрость (1–5)</label>
+      <div class="rates" id="rg">
+        <button type="button" class="rbtn" data-v="1" onclick="srate(1)">1 😫</button>
+        <button type="button" class="rbtn" data-v="2" onclick="srate(2)">2 🥱</button>
+        <button type="button" class="rbtn sel" data-v="3" onclick="srate(3)">3 😐</button>
+        <button type="button" class="rbtn" data-v="4" onclick="srate(4)">4 🙂</button>
+        <button type="button" class="rbtn" data-v="5" onclick="srate(5)">5 ⚡</button>
       </div>
-    </header>
-
+      <label>Факторы риска</label>
+      <label class="chk"><input type="checkbox" id="fp"> 📱 Смартфон в постели (синий свет)</label>
+      <label class="chk"><input type="checkbox" id="fc"> ☕ Кофе / энергетик после 16:00</label>
+      <label class="chk" style="margin-bottom:14px;"><input type="checkbox" id="fs"> 🧠 Вечерний стресс / поздняя тренировка</label>
+      <button class="btn-p" style="width:100%;" onclick="sday()">Сохранить запись дня</button>
+    </div>
+    <div>
+      <div class="card">
+        <h2>📈 Статистика и отчёт</h2>
+        <div class="stats">
+          <div class="sbox"><div class="sval" id="avgs">—</div><div class="slbl">Ср. сон (норма 8–9ч)</div></div>
+          <div class="sbox"><div class="sval" id="avge">—</div><div class="slbl">Бодрость</div></div>
+          <div class="sbox"><div class="sval" id="jlag">—</div><div class="slbl">Разброс подъёма</div></div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <button class="btn-s" style="width:100%;margin-top:12px;" onclick="makeReport()">📄 Сформировать итоги курса (7 дней)</button>
+        <div class="report-box hid" id="repBox"></div>
+      </div>
+      <div class="card"><h2>🤖 Умный помощник</h2><div id="advs"></div></div>
+    </div>
+  </div>
+  <div id="t2" class="hid">
     <div class="grid">
-      <div>
-        <div class="card">
-          <h2>📝 Запись дня в дневник сна</h2>
-          <div class="form-row">
-            <div>
-              <label for="daySelect">День программы</label>
-              <select id="daySelect">
-                <option value="1">День 1 (Диагностика)</option>
-                <option value="2">День 2 (Диагностика)</option>
-                <option value="3">День 3 (Коррекция)</option>
-                <option value="4">День 4 (Коррекция)</option>
-                <option value="5">День 5 (Стабилизация)</option>
-                <option value="6">День 6 (Стабилизация)</option>
-                <option value="7">День 7 (Итог недели)</option>
-              </select>
-            </div>
-            <div>
-              <label for="moodSelect">Бодрость утром (1–5)</label>
-              <select id="moodSelect">
-                <option value="5">5 — Отлично выспался</option>
-                <option value="4">4 — Бодрое состояние</option>
-                <option value="3" selected>3 — Нормально, но тяжело встал</option>
-                <option value="2">2 — Разбитость и сонливость</option>
-                <option value="1">1 — Полный упадок сил</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-row">
-            <div>
-              <label for="bedTime">Время отбоя</label>
-              <input type="time" id="bedTime" value="23:45" />
-            </div>
-            <div>
-              <label for="wakeTime">Время подъёма</label>
-              <input type="time" id="wakeTime" value="07:15" />
-            </div>
-          </div>
-          <label>Факторы, влиявшие на засыпание:</label>
-          <div class="checkbox-group">
-            <label class="check-item"><input type="checkbox" id="factorScreen" /> 📱 Сидел(а) в телефоне перед сном (синий свет)</label>
-            <label class="check-item"><input type="checkbox" id="factorCaffeine" /> ☕ Пил(а) кофе, чай, колу или энергетик после 16:00</label>
-            <label class="check-item"><input type="checkbox" id="factorStress" /> 📚 Вечерний стресс, уроки или поздняя тренировка</label>
-          </div>
-          <button class="btn-primary" onclick="saveDayEntry()">Сохранить запись дня</button>
+      <div class="card">
+        <h2>⏰ Калькулятор циклов сна (90 мин + 15 мин засыпание)</h2>
+        <div class="row">
+          <div><label>Время подъёма в школу</label><input type="time" id="tw" value="07:00" onchange="ccyc()"></div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn-p" style="width:100%;" onclick="ccyc()">Рассчитать</button></div>
         </div>
-
-        <div class="card">
-          <h2>⏰ Калькулятор циклов сна</h2>
-          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Один цикл сна длится <strong>90 минут</strong> (+15 мин на засыпание). Пробуждение между циклами избавляет от утренней разбитости.</p>
-          <div class="form-row">
-            <div>
-              <label for="targetWake">Во сколько вставать в школу?</label>
-              <input type="time" id="targetWake" value="07:00" />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button class="btn-primary" onclick="calculateCycles()">Рассчитать отбой</button>
-            </div>
-          </div>
-          <div class="cycles-result" id="cyclesResult"></div>
-        </div>
+        <div class="cgrid" id="cres"></div>
       </div>
+      <div class="card">
+        <h2>🫁 Антистресс: дыхание «4–7–8» перед сном</h2>
+        <p style="font-size:0.84rem;color:var(--mut);">Снижает уровень кортизола и замедляет пульс перед засыпанием (4 сек вдох → 7 сек задержка → 8 сек выдох).</p>
+        <div class="b-circle" id="bCircle">Готов</div>
+        <button class="btn-p" style="width:100%;" id="bBtn" onclick="toggleBreath()">▶️ Запустить упражнение (1 цикл = 19 сек)</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>🦉 Мини-тест: твой подростковый хронотип</h2>
+        <label>1. Во сколько тянет спать на каникулах без будильника?</label>
+        <select id="q1" style="margin-bottom:8px;"><option value="1">До 23:00</option><option value="2" selected>23:30 – 00:30</option><option value="3">После 01:00</option></select>
+        <label>2. Когда легче всего учить сложный материал?</label>
+        <select id="q2" style="margin-bottom:8px;"><option value="1">Утром (8:00–12:00)</option><option value="2" selected>Днём (13:00–18:00)</option><option value="3">Вечером (после 19:00)</option></select>
+        <label>3. Как ощущается подъём в школу в 07:00?</label>
+        <select id="q3" style="margin-bottom:12px;"><option value="1">Легко встаю сам</option><option value="2" selected>Тяжело первые 15 минут</option><option value="3">Полная разбитость до 2-го урока</option></select>
+        <button class="btn-p" style="width:100%;" onclick="calcChrono()">Определить хронотип и обновить таймер</button>
+        <div class="adv hid" id="chronoRes" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <h2>✅ Вечерний чек-лист гигиены сна</h2>
+        <label class="chk"><input type="checkbox"> За 6 часов — без кофе, чая, колы и энергетиков</label>
+        <label class="chk"><input type="checkbox"> За 2 часа — завершить тренировки (снизить адреналин)</label>
+        <label class="chk"><input type="checkbox"> За 60 минут — убрать смартфон и приглушить свет</label>
+        <label class="chk"><input type="checkbox"> Проветрить комнату перед сном</label>
+        <label class="chk"><input type="checkbox"> Разница подъёма в будни и выходные — не более 1 часа</label>
+      </div>
+    </div>
+  </div>
+  <div id="t3" class="hid">
+    <div class="card">
+      <h2>📋 Инструкция (программа на 7 дней)</h2>
+      <div class="adv"><strong>Дни 1–2 (Диагностика):</strong> фиксируйте привычный режим без ограничений.</div>
+      <div class="adv warn"><strong>Дни 3–4 (Устранение помех):</strong> уберите смартфон за 60 мин до сна и кофеин после 16:00.</div>
+      <div class="adv good"><strong>Дни 5–7 (Стабилизация):</strong> ложитесь по калькулятору циклов и держите время подъёма стабильным.</div>
+    </div>
+    <div class="card">
+      <h2>🧬 Биология сна подростка</h2>
+      <div class="tgrid">
+        <div class="tcard"><h3>1. Сдвиг мелатонина</h3><p>В 13–17 лет выработка мелатонина сдвигается на 1–2 часа позже, поэтому уснуть в 22:00 физиологически сложно.</p></div>
+        <div class="tcard"><h3>2. Синий свет экрана</h3><p>Экран телефона (100–150 люкс) подавляет синтез мелатонина в эпифизе сильнее, чем у взрослых.</p></div>
+        <div class="tcard"><h3>3. Аденозин и кофеин</h3><p>Кофеин блокирует рецепторы аденозина и выводится из организма 5–6 часов.</p></div>
+        <div class="tcard"><h3>4. Социальный джетлаг</h3><p>Поздний подъём в выходные сбивает циркадные ритмы на 3 дня и повышает уровень кортизола.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const K='sleep_v4', RK='sleep_rem_v4'; let rat=3, remOn=false, leadMin=60, alertedLead=false, alertedBed=false, bTimer=null;
+const get=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
+const dur=(b,w)=>{let [bh,bm]=b.split(':').map(Number),[wh,wm]=w.split(':').map(Number),a=bh*60+bm,c=wh*60+wm;if(c<=a)c+=1440;return+((c-a)/60).toFixed(1)};
+const tmin=t=>{let[h,m]=t.split(':').map(Number);return h*60+m};
+const m2t=m=>{m=(m%1440+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function srate(v){rat=v;document.querySelectorAll('.rbtn').forEach(b=>b.classList.toggle('sel',+b.dataset.v===v))}
+function lday(){let d=get()[document.getElementById('day').value];if(d){document.getElementById('bed').value=d.b;document.getElementById('wake').value=d.w;srate(d.r);document.getElementById('fp').checked=d.p;document.getElementById('fc').checked=d.c;document.getElementById('fs').checked=d.s}else{srate(3);['fp','fc','fs'].forEach(i=>document.getElementById(i).checked=false)}}
+function sday(){let d=document.getElementById('day').value,b=document.getElementById('bed').value,w=document.getElementById('wake').value,e=get();e[d]={b,w,dur:dur(b,w),r:rat,p:document.getElementById('fp').checked,c:document.getElementById('fc').checked,s:document.getElementById('fs').checked};localStorage.setItem(K,JSON.stringify(e));rend(true)}
+function rend(autoSync){
+  let e=get(),ks=Object.keys(e).map(Number).sort((a,b)=>a-b),ch=document.getElementById('chart');ch.innerHTML='';
+  for(let i=1;i<=7;i++){let x=e[i],u=x?x.dur:0,col=x?(u>=8?'var(--good)':u>=7?'var(--warn)':'var(--bad)'):'var(--brd)';ch.innerHTML+=`<div class="bcol"><div class="bval">${x?u+'ч':''}</div><div class="bar" style="height:${x?Math.max(12,u*10):4}%;background:${col}"></div><div class="bday">Д${i}</div></div>`}
+  if(!ks.length){document.getElementById('avgs').textContent='—';document.getElementById('avge').textContent='—';document.getElementById('jlag').textContent='—';document.getElementById('advs').innerHTML='<div class="adv">Заполните день слева или нажмите «Демо-данные».</div>';document.getElementById('remReason').textContent='Заполните дневник ниже — система сама рассчитает время отбоя на сегодня';tickRem();return}
+  let l=ks.map(k=>e[k]),last=l[l.length-1],ad=(l.reduce((s,x)=>s+x.dur,0)/l.length).toFixed(1),ae=(l.reduce((s,x)=>s+x.r,0)/l.length).toFixed(1),ws=l.map(x=>tmin(x.w)),sp=Math.max(...ws)-Math.min(...ws);
+  document.getElementById('avgs').textContent=ad+' ч';document.getElementById('avge').textContent=ae+'/5';document.getElementById('jlag').textContent=(sp/60).toFixed(1)+' ч';
+  let a=[], shift=0, reason='';
+  let isLate=+last.b.split(':')[0]<5 || tmin(last.b)>1410;
+  if(ad<8 || isLate){shift=30;reason=`Рекомендация: сдвиг на 30 мин раньше от последнего отбоя (${last.b})`}
+  else{reason=`Рекомендация: закрепить стабильный отбой (${last.b})`}
+  leadMin=last.p?60:30;
+  let recTime=m2t(tmin(last.b)-shift);
+  if(autoSync){document.getElementById('remTime').value=recTime;alertedLead=false;alertedBed=false;localStorage.setItem(RK,JSON.stringify({t:recTime,on:remOn,lead:leadMin}))}
+  document.getElementById('remReason').textContent=`🎯 ${reason} → цель на сегодня: ${recTime} (предупрежу за ${leadMin} мин)`;
+  a.push(ad<8?{c:'bad',t:`<strong>Дефицит сна (${ad} ч при норме 8–9 ч):</strong> снижается память и концентрация на уроках.`}:{c:'good',t:`<strong>Норма сна (${ad} ч):</strong> отличное восстановление организма.`});
+  if(shift>0)a.push({c:'warn',t:`<strong>Плавный сдвиг (−30 мин):</strong> сегодня ложитесь в <strong>${recTime}</strong> вместо ${last.b} — время уже выставлено в таймер сверху.`});
+  if(sp>90)a.push({c:'bad',t:`<strong>Социальный джетлаг (${(sp/60).toFixed(1)} ч):</strong> держите время подъёма в пределах 1 часа даже в выходные.`});
+  if(l.some(x=>x.p))a.push({c:'warn',t:'<strong>Синий свет:</strong> уберите телефон за 60 минут до сна (напоминание сработает за час до отбоя).'});
+  if(l.some(x=>x.c))a.push({c:'warn',t:'<strong>Кофеин:</strong> исключите кофе и энергетики после 16:00 (выводятся 5–6 часов).'});
+  if(l.some(x=>x.s))a.push({c:'warn',t:'<strong>Кортизол:</strong> завершайте тренировки и сложные уроки за 2 часа до сна.'});
+  document.getElementById('advs').innerHTML=a.map(x=>`<div class="adv ${x.c}">${x.t}</div>`).join('');
+  tickRem();
+}
+function makeReport(){
+  let e=get(),ks=Object.keys(e).map(Number).sort((a,b)=>a-b),box=document.getElementById('repBox');box.classList.remove('hid');
+  if(ks.length<2){box.textContent='Заполните хотя бы 2 дня (или нажмите «Демо-данные»), чтобы сравнить динамику.';return}
+  let f=e[ks[0]],l=e[ks[ks.length-1]],diff=(l.dur-f.dur).toFixed(1);
+  box.textContent=`📊 ИТОГИ ПРОГРАММЫ (${ks.length} дн.):\n• Старт (День ${ks[0]}): сон ${f.dur} ч (отбой ${f.b}), бодрость ${f.r}/5\n• Финал (День ${ks[ks.length-1]}): сон ${l.dur} ч (отбой ${l.b}), бодрость ${l.r}/5\n• Динамика длительности сна: ${diff>=0?'+':''}${diff} ч\n• Вывод: плавный сдвиг отбоя и отказ от вечерних помех помогли подстроить режим под биологические ритмы.`;
+}
+function calcChrono(){
+  let s=+document.getElementById('q1').value + +document.getElementById('q2').value + +document.getElementById('q3').value;
+  let res=document.getElementById('chronoRes');res.classList.remove('hid');
+  let type='', rec='23:30';
+  if(s<=4){type='Утренний тип («Жаворонок»)';rec='22:45'}
+  else if(s<=7){type='Промежуточный тип («Голубь»)';rec='23:15'}
+  else{type='Вечерний подростковый тип («Сова» — выраженный сдвиг мелатонина)';rec='23:45'}
+  res.innerHTML=`<strong>Ваш профиль: ${type}.</strong> Рекомендуемый коридор отбоя для школы: <strong>${rec}</strong> (время уже установлено в таймер сверху).`;
+  document.getElementById('remTime').value=rec;manualRem();
+}
+function toggleBreath(){
+  let c=document.getElementById('bCircle'),b=document.getElementById('bBtn');
+  if(bTimer){clearInterval(bTimer);bTimer=null;c.textContent='Готов';c.style.transform='scale(1)';b.textContent='▶️ Запустить упражнение (1 цикл = 19 сек)';return}
+  let sec=0;b.textContent='⏹ Остановить';
+  const step=()=>{let m=sec%19;if(m<4){c.textContent=`Вдох (${4-m}с)`;c.style.transform='scale(1.22)'}else if(m<11){c.textContent=`Задержка (${11-m}с)`}else{c.textContent=`Выдох (${19-m}с)`;c.style.transform='scale(0.92)'}sec++};
+  step();bTimer=setInterval(step,1000);
+}
+function ccyc(){let w=document.getElementById('tw').value;if(!w)return;let wt=tmin(w),r=document.getElementById('cres');r.innerHTML='';[6,5,4].forEach(c=>{let bm=(wt-(c*90+15))%1440;if(bm<0)bm+=1440;r.innerHTML+=`<div class="cbox"><div class="ctime">${m2t(bm)}</div><div class="cinfo">${c} циклов (${c*1.5} ч)</div></div>`})}
+function beep(){try{let ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=520;g.gain.setValueAtTime(0.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.8);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.8)}catch(e){}}
+function manualRem(){alertedLead=false;alertedBed=false;localStorage.setItem(RK,JSON.stringify({t:document.getElementById('remTime').value,on:remOn,lead:leadMin}));tickRem()}
+function toggleRem(){remOn=!remOn;if(remOn&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission();beep();manualRem()}
+function tickRem(){
+  let t=document.getElementById('remTime').value||'23:30',[th,tm]=t.split(':').map(Number),now=new Date(),target=new Date();
+  target.setHours(th,tm,0,0);if(target<=now)target.setDate(target.getDate()+1);
+  let diff=Math.floor((target-now)/1000),h=Math.floor(diff/3600),m=Math.floor((diff%3600)/60),s=diff%60;
+  document.getElementById('remStatus').textContent=`⏳ До отбоя (${t}): ${h} ч ${String(m).padStart(2,'0')} мин ${String(s).padStart(2,'0')} сек`;
+  let btn=document.getElementById('remBtn');btn.textContent=remOn?'🔔 Напоминание активно':'🔕 Включить напоминание';btn.style.background=remOn?'var(--good)':'var(--acc)';
+  let hint=document.getElementById('remHint'),leadSec=leadMin*60;
+  if(diff<=leadSec&&diff>60){hint.textContent=`📱 Осталось меньше ${leadMin} мин! Пора убрать смартфон и приглушить свет.`;hint.style.color='var(--warn)';if(remOn&&!alertedLead){alertedLead=true;beep();if('Notification'in window&&Notification.permission==='granted')new Notification(`До отбоя ${leadMin} мин`,{body:'Пора убрать смартфон и подготовиться ко сну!'})}}
+  else if(diff<=60){hint.textContent='🌙 Пора ложиться спать! Желаем здорового сна.';hint.style.color='var(--good)';if(remOn&&!alertedBed){alertedBed=true;beep();if('Notification'in window&&Notification.permission==='granted')new Notification('Пора спать!',{body:`Наступило рекомендованное время отбоя (${t}).`})}}
+  else{hint.textContent=remOn?`Умное предупреждение сработает за ${leadMin} мин до сна и в ${t}.`:'Нажмите кнопку справа, чтобы включить умное напоминание.';hint.style.color='var(--mut)'}
+}
+function demo(){localStorage.setItem(K,JSON.stringify({1:{b:'01:10',w:'07:00',dur:5.8,r:2,p:true,c:true,s:true},2:{b:'00:50',w:'07:00',dur:6.2,r:2,p:true,c:false,s:true},3:{b:'00:20',w:'07:05',dur:6.8,r:3,p:false,c:false,s:false},4:{b:'23:55',w:'07:00',dur:7.1,r:4,p:false,c:false,s:false},5:{b:'23:30',w:'07:00',dur:7.5,r:4,p:false,c:false,s:false},6:{b:'00:15',w:'08:45',dur:8.5,r:4,p:false,c:false,s:false},7:{b:'23:05',w:'07:10',dur:8.1,r:5,p:false,c:false,s:false}}));lday();rend(true)}
+function clr(){localStorage.removeItem(K);document.getElementById('repBox').classList.add('hid');lday();rend(false)}
+function stab(id,b){['t1','t2','t3'].forEach(x=>document.getElementById(x).classList.toggle('hid',x!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
 
-      <div>
-        <div class="card">
-          <h2>📊 Твоя статистика за 3–7 дней</h2>
-          <div class="stats-grid">
-            <div class="stat-box"><div class="label">Средний сон (норма 8–9 ч)</div><div class="value" id="avgSleep">—</div></div>
-            <div class="stat-box"><div class="label">Средняя бодрость</div><div class="value" id="avgMood">—</div></div>
-            <div class="stat-box"><div class="label">Разброс отбоя (джетлаг)</div><div class="value" id="jetlagVal">—</div></div>
-          </div>
-          <div class="chart" id="sleepChart"><div class="norm-line">Норма подростка: 8 ч</div></div>
-          <table class="history-table">
+try{let r=JSON.parse(localStorage.getItem(RK));if(r){document.getElementById('remTime').value=r.t;remOn=!!r.on;if(r.lead)leadMin=r.lead}}catch(e){}
+lday();rend(false);ccyc();tickRem();setInterval(tickRem,1000);
+</script>
+</body>
+</html>
